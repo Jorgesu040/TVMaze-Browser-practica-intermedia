@@ -1,0 +1,60 @@
+.item-tv {
+  background: var(--panel-bg, #ffffff);
+  color: var(--panel-fg, #111827);
+  border: 1px solid var(--panel-border, #e5e7eb);
+  border-radius: 12px;
+  padding: 12px;
+  flex: 1 1 260px;
+  max-width: 320px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.item-tv:hover, .item-tv:focus-within {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+  border-color: var(--divider, #e5e7eb);
+}
+
+.item-tv h2 {
+  font-size: 1.05rem;
+  line-height: 1.25;
+  margin: 0 0 10px;
+  font-weight: 700;
+}
+
+.item-tv img {
+  width: 100%;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.item-tv p {
+  font-size: 0.85rem;
+  margin: 4px 0;
+}
+
+.item-tv p strong {
+  color: var(--muted, #64748b);
+  font-weight: 600;
+}
+
+.item-tv a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.item-tv a:hover {
+  text-decoration: underline;
+}
+
+.item-tv .summary {
+  font-size: 0.85rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
