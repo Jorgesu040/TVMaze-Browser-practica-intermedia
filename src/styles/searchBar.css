@@ -45,3 +45,19 @@
 .search-bar input::placeholder {
   color: var(--muted, #94a3b8);
 }
+
+
+.search-types {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+}
+
+#search-type {
+  background: var(--panel-bg, #f3f4f6);
+  border: 1px solid var(--panel-border, #e5e7eb);
+  padding: 6px 10px;
+  border-radius: 13px;
+  cursor: pointer;
+}
