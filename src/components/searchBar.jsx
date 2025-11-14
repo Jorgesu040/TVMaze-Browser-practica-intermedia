@@ -4,7 +4,7 @@ import '../styles/searchBar.css'
 
 
 
-function SearchBar({ dinamicSearch }) {
+function SearchBar({ dinamicSearch , selectSearchType }) {
 
     const [input, setInput] = useState('')
 
@@ -13,10 +13,7 @@ function SearchBar({ dinamicSearch }) {
         const text = event.target.value
 
         setInput(text)
-
-        if (text.length > 2) {
-            dinamicSearch(text)
-        }
+        dinamicSearch(text)
     }
 
 
@@ -35,7 +32,7 @@ function SearchBar({ dinamicSearch }) {
             <span className="divider" aria-hidden>|</span>
             <aside className="search-types">
                 <p>Filtrar por:</p>
-                <select name="search-type" id="search-type" aria-label="Tipo de búsqueda">
+                <select name="search-type" id="search-type" aria-label="Tipo de búsqueda" onChange={(e) => selectSearchType(e.target.value)}>
                     <option value="all">Todo</option>
                     <option value="name">Nombre</option>
                     <option value="genre">Género</option>

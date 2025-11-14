@@ -7,6 +7,7 @@ import SearchedItems from './components/searchedItems'
 function App() {
   const [tvMazeList, setTvMazeList] = useState([])
   const [filteredList, setfilteredList] = useState([])
+  const [searchBoxEmpty, setSearchBoxEmpty] = useState(true)
 
   const fetchTvMazeData = async () => {
     try {
@@ -33,48 +34,91 @@ function App() {
     loadData()
   }, [])
 
-  // Build Fuse index when data changes, stored in a ref (no useMemo)
-  const fuseRef = useRef(null)
+  // Create an array of refs for the three Fuse instances
+  const fuseRefs = useRef([null, null, null])
+
   useEffect(() => {
     if (!tvMazeList?.length) {
-      fuseRef.current = null
+      fuseRefs.current = [null, null, null]
       return
     }
-    fuseRef.current = new Fuse(tvMazeList, {
+
+    // Initialize the three Fuse instances with different keys
+    fuseRefs.current[0] = new Fuse(tvMazeList, {
       includeScore: true,
-      threshold: 0.35, // lower = stricter
+      threshold: 0.35,
       ignoreLocation: true,
-      keys: [
-        { name: 'name', weight: 0.6 },
-        { name: 'genres', weight: 0.25 },
-        { name: 'summary', weight: 0.15 }
-      ]
+      keys: [{ name: 'name', weight: 1 }],
+    })
+
+    fuseRefs.current[1] = new Fuse(tvMazeList, {
+      includeScore: true,
+      threshold: 0.35,
+      ignoreLocation: true,
+      keys: [{ name: 'genres', weight: 1 }],
+    })
+
+    fuseRefs.current[2] = new Fuse(tvMazeList, {
+      includeScore: true,
+      threshold: 0.35,
+      ignoreLocation: true,
+      keys: [{ name: 'summary', weight: 1 }],
     })
   }, [tvMazeList])
+
+  const [activeFuseIndex, setActiveFuseIndex] = useState(0)
+
+  const selectSearchType = (type) => {
+    switch (type) {
+      case 'name':
+        setActiveFuseIndex(0)
+        break
+      case 'genre':
+        setActiveFuseIndex(1)
+        break
+      case 'summary':
+        setActiveFuseIndex(2)
+        break
+      default:
+        setActiveFuseIndex(0)
+        break
+    }
+  }
 
   const searchDBName = (text) => {
     const searchText = text.trim()
     if (!searchText) {
       setfilteredList([])
+      setSearchBoxEmpty(true)
       return
     }
 
-    // If we have an index, use fuzzy search; fallback to includes
-    if (fuseRef.current) {
-      const results = fuseRef.current.search(searchText).map(r => r.item)
+    if (searchText.length < 3) {
+      return
+    }
+
+    const activeFuse = fuseRefs.current[activeFuseIndex]
+    if (activeFuse) {
+      const results = activeFuse.search(searchText).map((r) => r.item)
       setfilteredList(results)
     } else {
       const lt = searchText.toLowerCase()
       setfilteredList(
-        tvMazeList.filter(el => el.name?.toLowerCase().includes(lt))
+        tvMazeList.filter(
+          (el) =>
+            el.name?.toLowerCase().includes(lt) ||
+            el.genres?.some((genre) => genre.toLowerCase().includes(lt)) ||
+            el.summary?.toLowerCase().includes(lt)
+        )
       )
     }
+    setSearchBoxEmpty(false)
   }
 
   return (
     <>
-      <SearchBar dinamicSearch={searchDBName}></SearchBar>
-      <SearchedItems found={filteredList}></SearchedItems>
+      <SearchBar dinamicSearch={searchDBName} selectSearchType={selectSearchType}></SearchBar>
+      <SearchedItems found={filteredList} isSearchBoxEmpty={searchBoxEmpty}></SearchedItems>
     </>
   )
 }
