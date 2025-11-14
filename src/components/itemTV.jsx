@@ -1,36 +1,135 @@
 import '../styles/itemTV.css'
+import { useState } from 'react'
 
-function ItemTV({tvItem}) {
+
+// Uso de la libreria Headless UI para el modal 
+import { Description, Dialog, DialogPanel, DialogTitle } from '@headlessui/react'
+
+// TODO: probar a hacer el modal desde cero https://www.youtube.com/watch?v=LyLa7dU5tp8
+
+function ItemTV({ tvItem }) {
     const [isOpen, setIsOpen] = useState(false)
 
     return (
         <>
-        <div className="item-tv">
-            <a href={tvItem.url} target="_blank" rel="noopener noreferrer">
-                <h2>{tvItem.name}</h2>
-            </a>
-            {tvItem.image && (
-                <img src={tvItem.image.medium} alt={tvItem.name} />
-            )}
-            <p><strong>Genero:</strong> {tvItem.genres.join(', ')}</p>
-            <p><strong>Estado:</strong> {tvItem.status}</p>
-            <p><strong>Idioma:</strong> {tvItem.language}</p>
-            <p><strong>Estreno:</strong> {tvItem.premiered}</p>
-            <p><strong>Calificación Promedio:</strong> {tvItem.rating && tvItem.rating.average ? tvItem.rating.average : 'N/A'}</p>
-            <div className="summary" dangerouslySetInnerHTML={{__html: tvItem.summary}} />
+            <div className="item-tv">
+                <a href={tvItem.url} target="_blank" rel="noopener noreferrer">
+                    <h2>{tvItem.name}</h2>
+                </a>
+                {tvItem.image && (
+                    <img src={tvItem.image.medium} alt={tvItem.name} />
+                )}
+                <p><strong>Genero:</strong> {tvItem.genres.join(', ')}</p>
+                <p><strong>Estado:</strong> {tvItem.status}</p>
+                <p><strong>Idioma:</strong> {tvItem.language}</p>
+                <p><strong>Estreno:</strong> {tvItem.premiered}</p>
+                <p><strong>Calificación Promedio:</strong> {tvItem.rating && tvItem.rating.average ? tvItem.rating.average : 'N/A'}</p>
+                <div className="summary" dangerouslySetInnerHTML={{ __html: tvItem.summary }} />
 
-            <div className="item-actions">
-                <button className="btn-details" onClick={() => setIsOpen(true)}>Detalles</button>
+                <div className="item-actions">
+                    <button className="btn-details" onClick={() => setIsOpen(true)}>Detalles</button>
+                </div>
             </div>
-        </div>
-            <p><strong>Status:</strong> {tvItem.status}</p>
-            <p><strong>Language:</strong> {tvItem.language}</p>
-            <p><strong>Premiered:</strong> {tvItem.premiered}</p>
-            <p><strong>Average Rating:</strong> {tvItem.rating && tvItem.rating.average ? tvItem.rating.average : 'N/A'}</p>
-            <div className="summary" dangerouslySetInnerHTML={{__html: tvItem.summary}} />
-        </div>
+
+            <ItemTVModal tvItem={tvItem} isOpen={isOpen} onClose={() => setIsOpen(false)} />
+
+        </>
     );
 
+}
+
+
+export function ItemTVModal({ tvItem, isOpen, onClose }) {
+
+    return (
+        <Dialog open={isOpen} onClose={onClose} className="modal-root" aria-label={`Detalles de ${tvItem.name}`}>
+            <div className="modal-overlay" aria-hidden />
+            <DialogPanel className="modal-panel">
+                <DialogTitle className="modal-title">{tvItem.name}</DialogTitle>
+
+                {(tvItem.genres?.length || tvItem.language) && (
+                    <Description className="modal-subtitle">
+                        {tvItem.genres?.length ? tvItem.genres.join(', ') : ''}
+                        {tvItem.genres?.length && tvItem.language ? ' | ' : ''}
+                        {tvItem.language || ''}
+                    </Description>
+                )}
+                <div className="img-content-flex">
+                    {tvItem.image && (
+                        <img className="modal-image" src={tvItem.image.original || tvItem.image.medium} alt={tvItem.name} />
+                    )}
+
+                    <div className="modal-body">
+                        {/* Información General */}
+                        <div className="info-box">
+                            <h3 className="info-box-title">Información General</h3>
+                            {tvItem.type && <p><strong>Tipo:</strong> {tvItem.type}</p>}
+                            {tvItem.runtime != null && <p><strong>Duración:</strong> {tvItem.runtime} min</p>}
+                            {tvItem.averageRuntime != null && <p><strong>Duración Promedio:</strong> {tvItem.averageRuntime} min</p>}
+                            {tvItem.status && <p><strong>Estado:</strong> {tvItem.status}</p>}
+                            {tvItem.premiered && <p><strong>Estreno:</strong> {tvItem.premiered}</p>}
+                            {tvItem.ended && <p><strong>Finalización:</strong> {tvItem.ended}</p>}
+                            {tvItem.rating?.average && (
+                                <p><strong>Calificación:</strong> {tvItem.rating.average}</p>
+                            )}
+                        </div>
+
+                        {/* Horario y Transmisión */}
+                        {(tvItem.schedule?.time || tvItem.schedule?.days?.length || tvItem.network?.name) && (
+                            <div className="info-box">
+                                <h3 className="info-box-title">Transmisión</h3>
+                                {(tvItem.schedule?.time || tvItem.schedule?.days?.length) && (
+                                    <p>
+                                        <strong>Horario:</strong>
+                                        {tvItem.schedule?.time ? ` ${tvItem.schedule.time}` : ''}
+                                        {tvItem.schedule?.days?.length ? ` • ${tvItem.schedule.days.join(', ')}` : ''}
+                                    </p>
+                                )}
+                                {(tvItem.network?.name || tvItem.network?.country) && (
+                                    <p>
+                                        <strong>Cadena:</strong>
+                                        {tvItem.network?.name ? ` ${tvItem.network.name}` : ''}
+                                        {tvItem.network?.country ? ` • ${tvItem.network.country.name} (${tvItem.network.country.code})` : ''}
+                                    </p>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Enlaces Externos */}
+                        {(tvItem.officialSite || tvItem.network?.officialSite || tvItem.externals?.imdb) && (
+                            <div className="info-box">
+                                <h3 className="info-box-title">Enlaces</h3>
+                                {tvItem.officialSite && (
+                                    <p><strong>Sitio oficial:</strong> <a href={tvItem.officialSite} target="_blank" rel="noopener noreferrer">Visitar</a></p>
+                                )}
+                                {tvItem.network?.officialSite && (
+                                    <p><strong>Sitio de la cadena:</strong> <a href={tvItem.network.officialSite} target="_blank" rel="noopener noreferrer">Visitar</a></p>
+                                )}
+                                {tvItem.externals?.imdb && (
+                                    <p><strong>IMDB:</strong> <a href={`https://www.imdb.com/title/${tvItem.externals.imdb}`} target="_blank" rel="noopener noreferrer">Ver en IMDB</a></p>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {/* Sinopsis */}
+                {tvItem.summary && (
+                    <div className="info-box summary-box">
+                        <h3 className="info-box-title">Sinopsis</h3>
+                        <div className="summary-content" dangerouslySetInnerHTML={{ __html: tvItem.summary }} />
+                    </div>
+                )}
+
+                <div className="modal-actions">
+                    <button className="btn-secondary" onClick={onClose}>Cerrar</button>
+                    {tvItem.url && (
+                        <a className="btn-primary" href={tvItem.url} target="_blank" rel="noopener noreferrer">Abrir en TVMaze</a>
+                    )}
+                </div>
+            </DialogPanel>
+        </Dialog>
+    )
 }
 
 export default ItemTV
