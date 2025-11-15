@@ -8,6 +8,7 @@
   max-width: 320px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease;
+  position: relative;
 }
 
 .item-tv:hover,

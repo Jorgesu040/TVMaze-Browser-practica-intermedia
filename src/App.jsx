@@ -3,11 +3,22 @@ import Fuse from 'fuse.js'
 import './App.css'
 import SearchBar from './components/searchBar'
 import SearchedItems from './components/searchedItems'
+import Navbar from './components/Navbar'
 
 function App() {
   const [tvMazeList, setTvMazeList] = useState([])
-  const [filteredList, setfilteredList] = useState([])
+
+  const [displayList, setDisplayList] = useState([])
   const [searchBoxEmpty, setSearchBoxEmpty] = useState(true)
+
+  const [filteredList, setfilteredList] = useState([])
+
+  const [favorites, setFavorites] = useState(() => {
+    const saved = localStorage.getItem('favorites')
+    return saved ? JSON.parse(saved) : []
+  })
+
+  const [isSearchingFavorites, setIsSearchingFavorites] = useState(false)
 
   const fetchTvMazeData = async () => {
     try {
@@ -85,40 +96,94 @@ function App() {
     }
   }
 
+  const updateFavorites = (tvItemId, isFavorite) => {
+    const updated = isFavorite
+      ? [...favorites, tvItemId]
+      : favorites.filter(id => id !== tvItemId)
+    setFavorites(updated)
+    localStorage.setItem('favorites', JSON.stringify(updated))
+  }
+
   const searchDBName = (text) => {
     const searchText = text.trim()
+    
+    // When searchbox is empty
     if (!searchText) {
-      setfilteredList([])
+      if (isSearchingFavorites) {
+        // Show all favorites when searchbox is empty and in favorites mode
+        const favItems = tvMazeList.filter(item => favorites.includes(item.id))
+        setDisplayList(favItems)
+        setSearchBoxEmpty(false)
+      } else {
+        // Clear results when searchbox is empty and in normal mode
+        setDisplayList([])
+        setSearchBoxEmpty(true)
+      }
+      return
+    }
+
+    // Normal search: require at least 3 characters
+    if (!isSearchingFavorites && searchText.length < 3) {
+      setDisplayList([])
       setSearchBoxEmpty(true)
       return
     }
 
-    if (searchText.length < 3) {
-      return
-    }
+    // Perform search (works for both normal and favorites mode)
+    const searchList = isSearchingFavorites 
+      ? tvMazeList.filter(item => favorites.includes(item.id))
+      : tvMazeList
 
     const activeFuse = fuseRefs.current[activeFuseIndex]
+    let results
+
     if (activeFuse) {
-      const results = activeFuse.search(searchText).map((r) => r.item)
-      setfilteredList(results)
+      // Search using Fuse
+      if (isSearchingFavorites) {
+        const fuseForFavs = new Fuse(searchList, activeFuse.options)
+        results = fuseForFavs.search(searchText).map((r) => r.item)
+      } else {
+        results = activeFuse.search(searchText).map((r) => r.item)
+      }
     } else {
+      // Fallback search
       const lt = searchText.toLowerCase()
-      setfilteredList(
-        tvMazeList.filter(
-          (el) =>
-            el.name?.toLowerCase().includes(lt) ||
-            el.genres?.some((genre) => genre.toLowerCase().includes(lt)) ||
-            el.summary?.toLowerCase().includes(lt)
-        )
+      results = searchList.filter(
+        (el) =>
+          el.name?.toLowerCase().includes(lt) ||
+          el.genres?.some((genre) => genre.toLowerCase().includes(lt)) ||
+          el.summary?.toLowerCase().includes(lt)
       )
+    }
+
+    setDisplayList(results)
+    if (!isSearchingFavorites) {
+      setfilteredList(results)
     }
     setSearchBoxEmpty(false)
   }
 
+
+  const filtrarFavoritos = (onlyFavorites) => {
+    if (onlyFavorites) {
+      const favItems = tvMazeList.filter(item => favorites.includes(item.id))
+      setDisplayList(favItems)
+      setIsSearchingFavorites(true)
+      setSearchBoxEmpty(false)
+    } else {
+      setDisplayList(filteredList)
+      setSearchBoxEmpty(true)
+      setIsSearchingFavorites(false)
+    }
+  }
+
   return (
     <>
-      <SearchBar dinamicSearch={searchDBName} selectSearchType={selectSearchType}></SearchBar>
-      <SearchedItems found={filteredList} isSearchBoxEmpty={searchBoxEmpty}></SearchedItems>
+      <Navbar filtrarFavoritos={filtrarFavoritos} />
+      <main className="app-container">
+        <SearchBar dinamicSearch={searchDBName} selectSearchType={selectSearchType}></SearchBar>
+        <SearchedItems found={displayList} isSearchBoxEmpty={searchBoxEmpty} favorites={favorites} updateFavorites={updateFavorites}></SearchedItems>
+      </main>
     </>
   )
 }

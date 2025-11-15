@@ -1,8 +1,9 @@
 .searched-items {
   display: flex;
   flex-wrap: wrap;
-  gap: 24px;
-  justify-content: space-evenly;
+  gap: clamp(12px, 3vw, 32px);
+  justify-content: center;
   align-items: stretch;
   margin-top: 12px;
 }
+

@@ -1,13 +1,11 @@
 import '../styles/itemTV.css'
 import { useState } from 'react'
 
-
 // Uso de la libreria Headless UI para el modal 
 import { Description, Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react'
+import AddFavourite from './addFavourite'
 
-// TODO: probar a hacer el modal desde cero https://www.youtube.com/watch?v=LyLa7dU5tp8
-
-function ItemTV({ tvItem }) {
+function ItemTV({ tvItem, isFavorite, updateFavorites }) {
     const [isOpen, setIsOpen] = useState(false)
     const [isClosing, setIsClosing] = useState(false)
 
@@ -23,9 +21,13 @@ function ItemTV({ tvItem }) {
         }, 250)
     }
 
+    const toList = (isFav) => {
+        updateFavorites(tvItem.id, isFav)
+    }
     return (
         <>
             <div className="item-tv">
+                <AddFavourite toList={toList} isFavorite={isFavorite} />
                 <a href={tvItem.url} target="_blank" rel="noopener noreferrer">
                     <h2>{tvItem.name}</h2>
                 </a>

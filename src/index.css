@@ -18,6 +18,7 @@
   --panel-fg: #111827;
   --muted: #64748b;
   --divider: #e5e7eb;
+  --navbar-bg: #e2e2e2;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -27,6 +28,7 @@
     --panel-fg: #e5e7eb; 
     --muted: #adadad; 
     --divider: #335552; 
+    --navbar-bg: #101010;
   }
 }
 
@@ -46,10 +48,14 @@ a:hover {
 
 body {
   margin: 0;
-  display: flex;
-  place-items: center;
   min-width: 320px;
   min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 h1 {

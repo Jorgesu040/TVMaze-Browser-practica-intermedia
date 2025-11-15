@@ -1,0 +1,20 @@
+.logo-background-color {
+    background-color: var(--panel-bg);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    padding: 0.5rem 1.4rem;
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+}
+
+.logo-background-color span {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.divider {
+  color: var(--divider, #e5e7eb);
+  margin: 0 4px;
+  user-select: none;
+}
