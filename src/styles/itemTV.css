@@ -67,6 +67,7 @@
   color: var(--muted);
   margin-right: 6px;
 }
+
 .modal-body a {
   color: #60a5fa;
   text-decoration: none;
@@ -132,7 +133,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 50
+  z-index: 50;
 }
 
 .modal-overlay {
@@ -153,7 +154,11 @@
   max-height: 90vh;
   overflow-y: auto;
   overflow-x: hidden;
-  animation: modalPopUp 500ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: modalPopUp 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-root.closing {
+  animation: modalPopUp 200ms cubic-bezier(0.16, 1, 0.3, 1) reverse forwards;
 }
 
 @keyframes modalPopUp {
@@ -161,11 +166,12 @@
     opacity: 0;
     transform: scale(0.50);
   }
+
   to {
     opacity: 1;
     transform: scale(1);
   }
-  
+
 }
 
 .modal-title {
@@ -244,12 +250,13 @@
 }
 
 
-@media  (max-width: 600px) {
+@media (max-width: 600px) {
   .img-content-flex {
     flex-direction: column;
     align-items: stretch;
 
   }
+
   .modal-image {
     max-width: 100%;
     max-height: 500px;
@@ -268,11 +275,16 @@
     animation: modalSlideUp 300ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
+  .modal-root.closing {
+    animation: modalSlideUp 200ms cubic-bezier(0.16, 1, 0.3, 1) reverse forwards;
+  }
+
   @keyframes modalSlideUp {
     from {
       opacity: 0;
       transform: translateY(100%);
     }
+
     to {
       opacity: 1;
       transform: translateY(0);

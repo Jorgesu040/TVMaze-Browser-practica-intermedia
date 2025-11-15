@@ -3,12 +3,25 @@ import { useState } from 'react'
 
 
 // Uso de la libreria Headless UI para el modal 
-import { Description, Dialog, DialogPanel, DialogTitle } from '@headlessui/react'
+import { Description, Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react'
 
 // TODO: probar a hacer el modal desde cero https://www.youtube.com/watch?v=LyLa7dU5tp8
 
 function ItemTV({ tvItem }) {
     const [isOpen, setIsOpen] = useState(false)
+    const [isClosing, setIsClosing] = useState(false)
+
+    const closeModal = () => {
+        setIsClosing(true)
+        setTimeout(() => {
+            setIsOpen(false)
+
+        }, 200)
+
+        setTimeout(() => {
+            setIsClosing(false)
+        }, 250)
+    }
 
     return (
         <>
@@ -31,7 +44,7 @@ function ItemTV({ tvItem }) {
                 </div>
             </div>
 
-            <ItemTVModal tvItem={tvItem} isOpen={isOpen} onClose={() => setIsOpen(false)} />
+            <ItemTVModal tvItem={tvItem} isOpen={isOpen} isClosing={isClosing} onClose={closeModal} />
 
         </>
     );
@@ -39,11 +52,11 @@ function ItemTV({ tvItem }) {
 }
 
 
-export function ItemTVModal({ tvItem, isOpen, onClose }) {
+export function ItemTVModal({ tvItem, isOpen, isClosing, onClose }) {
 
     return (
-        <Dialog open={isOpen} onClose={onClose} className="modal-root" aria-label={`Detalles de ${tvItem.name}`}>
-            <div className="modal-overlay" aria-hidden />
+        <Dialog transition open={isOpen} onClose={onClose} className={`modal-root ${isClosing ? 'closing' : ''}`} aria-label={`Detalles de ${tvItem.name}`}>
+            <DialogBackdrop className="modal-overlay" />
             <DialogPanel className="modal-panel">
                 <DialogTitle className="modal-title">{tvItem.name}</DialogTitle>
 
