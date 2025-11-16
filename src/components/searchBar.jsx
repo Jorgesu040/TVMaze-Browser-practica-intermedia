@@ -4,7 +4,7 @@ import '../styles/searchBar.css'
 
 
 
-function SearchBar({ dinamicSearch , selectSearchType }) {
+function SearchBar({ dinamicSearch, selectSearchType, selectSortOrder }) {
 
     const [input, setInput] = useState('')
 
@@ -19,6 +19,7 @@ function SearchBar({ dinamicSearch , selectSearchType }) {
 
     return (
         <div className="search-bar" role="search">
+
             <Search className="icon" aria-hidden size={18} />
             <span className="divider" aria-hidden>|</span>
             <input
@@ -29,6 +30,18 @@ function SearchBar({ dinamicSearch , selectSearchType }) {
                 name="text"
                 aria-label="Busqueda"
             />
+
+            <span className="divider" aria-hidden>|</span>
+            <aside className="order-types">
+                <p>Ordenar por:</p>
+                <select name="order-type" id="order-type" aria-label="Tipo de orden" onChange={(e) => selectSortOrder(e.target.value)}>
+                    <option value="none">Sin ordenar</option>
+                    <option value="premiered-asc">Fecha de estreno (más antiguo)</option>
+                    <option value="premiered-desc">Fecha de estreno (más reciente)</option>
+                    <option value="rating-desc">Calificación (mayor a menor)</option>
+                </select>
+            </aside>
+
             <span className="divider" aria-hidden>|</span>
             <aside className="search-types">
                 <p>Filtrar por:</p>
@@ -41,10 +54,6 @@ function SearchBar({ dinamicSearch , selectSearchType }) {
             </aside>
         </div>
     )
-
-
-
-
 }
 
 export default SearchBar
