@@ -1,6 +1,9 @@
 import '../styles/itemTV.css'
 import { useState } from 'react'
 
+import { Rating, StickerStar } from '@smastrom/react-rating'
+import '@smastrom/react-rating/style.css'
+
 // Uso de la libreria Headless UI para el modal 
 import { Description, Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react'
 import AddFavourite from './addFavourite'
@@ -38,7 +41,16 @@ function ItemTV({ tvItem, isFavorite, updateFavorites }) {
                 <p><strong>Estado:</strong> {tvItem.status}</p>
                 <p><strong>Idioma:</strong> {tvItem.language}</p>
                 <p><strong>Estreno:</strong> {tvItem.premiered}</p>
-                <p><strong>Calificación Promedio:</strong> {tvItem.rating && tvItem.rating.average ? tvItem.rating.average : 'N/A'}</p>
+                <div className='rating'>
+                    <p><strong>Calificación Promedio:</strong> {tvItem.rating && tvItem.rating.average ? tvItem.rating.average : 'N/A'}
+                    </p>
+                    <Rating
+                        readOnly
+                        style={{ maxWidth: '30%'}}
+                        value={tvItem.rating?.average / 2.0 || 0}
+                        imageShapes={StickerStar}
+                    />
+                </div>
                 <div className="summary" dangerouslySetInnerHTML={{ __html: tvItem.summary }} />
 
                 <div className="item-actions">
@@ -85,7 +97,15 @@ export function ItemTVModal({ tvItem, isOpen, isClosing, onClose }) {
                             {tvItem.premiered && <p><strong>Estreno:</strong> {tvItem.premiered}</p>}
                             {tvItem.ended && <p><strong>Finalización:</strong> {tvItem.ended}</p>}
                             {tvItem.rating?.average && (
-                                <p><strong>Calificación:</strong> {tvItem.rating.average}</p>
+                                <div className='rating'>
+                                    <p><strong>Calificación Promedio:</strong> {tvItem.rating.average}</p>
+                                    <Rating
+                                        readOnly
+                                        style={{ maxWidth: '30%', margin: '0 0 8px 0' }}
+                                        value={tvItem.rating?.average / 2.0 || 0}
+                                        imageShapes={StickerStar}
+                                    />
+                                </div>
                             )}
                         </div>
 

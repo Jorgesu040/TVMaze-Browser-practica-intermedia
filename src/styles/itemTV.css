@@ -42,6 +42,17 @@
   font-weight: 600;
 }
 
+.rating {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+}
+
+.rating div {
+  flex-shrink: 1;
+}
+
 .item-tv a {
   color: inherit;
   text-decoration: none;
