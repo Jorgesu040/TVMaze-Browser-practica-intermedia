@@ -78,6 +78,7 @@ function App() {
   }, [tvMazeList])
 
   const [activeFuseIndex, setActiveFuseIndex] = useState(0)
+  const [sortOrder, setSortOrder] = useState(null)
 
   const selectSearchType = (type) => {
     switch (type) {
@@ -94,13 +95,53 @@ function App() {
         setActiveFuseIndex(0)
         break
     }
+
+    
+  }
+
+  const selectSortOrder = (order) => {
+    setSortOrder(order)
+    // Reordenar displayList inmediatamente
+    if (displayList.length > 0) {
+      const sorted = sortResults(displayList, order)
+      setDisplayList(sorted)
+    }
+  }
+
+  const sortResults = (results, order) => {
+    if (!order || order === 'none') return results
+
+    const sorted = [...results]
+    
+    switch (order) {
+      case 'premiered-asc':
+        return sorted.sort((a, b) => {
+          const dateA = a.premiered ? new Date(a.premiered) : new Date(0)
+          const dateB = b.premiered ? new Date(b.premiered) : new Date(0)
+          return dateA - dateB
+        })
+      case 'premiered-desc':
+        return sorted.sort((a, b) => {
+          const dateA = a.premiered ? new Date(a.premiered) : new Date(0)
+          const dateB = b.premiered ? new Date(b.premiered) : new Date(0)
+          return dateB - dateA
+        })
+      case 'rating-desc':
+        return sorted.sort((a, b) => {
+          const ratingA = a.rating?.average || 0
+          const ratingB = b.rating?.average || 0
+          return ratingB - ratingA
+        })
+      default:
+        return results
+    }
   }
 
   const updateFavorites = (tvItemId, isFavorite) => {
     const updated = isFavorite
       ? [...favorites, tvItemId]
       : favorites.filter(id => id !== tvItemId)
-    setFavorites(updated)
+    setFavorites(updated) 
     localStorage.setItem('favorites', JSON.stringify(updated))
   }
 
@@ -156,9 +197,10 @@ function App() {
       )
     }
 
-    setDisplayList(results)
+    const sortedResults = sortResults(results, sortOrder)
+    setDisplayList(sortedResults)
     if (!isSearchingFavorites) {
-      setfilteredList(results)
+      setfilteredList(sortedResults)
     }
     setSearchBoxEmpty(false)
   }
@@ -167,11 +209,13 @@ function App() {
   const filtrarFavoritos = (onlyFavorites) => {
     if (onlyFavorites) {
       const favItems = tvMazeList.filter(item => favorites.includes(item.id))
-      setDisplayList(favItems)
+      const sortedFavs = sortResults(favItems, sortOrder)
+      setDisplayList(sortedFavs)
       setIsSearchingFavorites(true)
       setSearchBoxEmpty(false)
     } else {
-      setDisplayList(filteredList)
+      const sortedFiltered = sortResults(filteredList, sortOrder)
+      setDisplayList(sortedFiltered)
       setSearchBoxEmpty(true)
       setIsSearchingFavorites(false)
     }
@@ -181,7 +225,7 @@ function App() {
     <>
       <Navbar filtrarFavoritos={filtrarFavoritos} />
       <main className="app-container">
-        <SearchBar dinamicSearch={searchDBName} selectSearchType={selectSearchType}></SearchBar>
+        <SearchBar dinamicSearch={searchDBName} selectSearchType={selectSearchType} selectSortOrder={selectSortOrder}></SearchBar>
         <SearchedItems found={displayList} isSearchBoxEmpty={searchBoxEmpty} favorites={favorites} updateFavorites={updateFavorites}></SearchedItems>
       </main>
     </>
