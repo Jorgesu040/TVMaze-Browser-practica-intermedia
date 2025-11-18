@@ -55,21 +55,33 @@ function App() {
     }
 
     // Initialize the three Fuse instances with different keys
+
     fuseRefs.current[0] = new Fuse(tvMazeList, {
       includeScore: true,
-      threshold: 0.35,
+      threshold: 0.35, // lower = stricter
       ignoreLocation: true,
-      keys: [{ name: 'name', weight: 1 }],
+      keys: [
+        { name: 'name', weight: 0.6 },
+        { name: 'genres', weight: 0.25 },
+        { name: 'summary', weight: 0.15 }
+      ]
     })
 
     fuseRefs.current[1] = new Fuse(tvMazeList, {
       includeScore: true,
       threshold: 0.35,
       ignoreLocation: true,
-      keys: [{ name: 'genres', weight: 1 }],
+      keys: [{ name: 'name', weight: 1 }],
     })
 
     fuseRefs.current[2] = new Fuse(tvMazeList, {
+      includeScore: true,
+      threshold: 0.35,
+      ignoreLocation: true,
+      keys: [{ name: 'genres', weight: 1 }],
+    })
+
+    fuseRefs.current[3] = new Fuse(tvMazeList, {
       includeScore: true,
       threshold: 0.35,
       ignoreLocation: true,
@@ -83,13 +95,13 @@ function App() {
   const selectSearchType = (type) => {
     switch (type) {
       case 'name':
-        setActiveFuseIndex(0)
-        break
-      case 'genre':
         setActiveFuseIndex(1)
         break
-      case 'summary':
+      case 'genre':
         setActiveFuseIndex(2)
+        break
+      case 'summary':
+        setActiveFuseIndex(3)
         break
       default:
         setActiveFuseIndex(0)
